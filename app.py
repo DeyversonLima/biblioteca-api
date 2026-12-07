@@ -30,6 +30,20 @@ def create_app(config=None):
     app.register_blueprint(autores)
     app.register_blueprint(livros)
 
+    @app.get("/")
+    def inicio():
+        return jsonify(
+            nome="Biblioteca API",
+            status="online",
+            rotas={
+                "cadastro": "POST /cadastro",
+                "login": "POST /login",
+                "perfil": "/perfil",
+                "autores": "/autores",
+                "livros": "/livros",
+            },
+        )
+
     @jwt.unauthorized_loader
     def token_ausente(_):
         return jsonify(erro="Token de acesso obrigatório."), 401
