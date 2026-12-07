@@ -1,12 +1,12 @@
-# Evid?ncias dos testes
+# Evidências dos testes
 
 Deyverson Guedes Lima
 
-Execu??o da cole??o Postman via Newman 6.2.1 em 07/12/2026. A API foi executada em localhost com uma base SQLite tempor?ria.
+Execução da coleção Postman via Newman 6.2.1 em 07/12/2026. A API foi executada em localhost com uma base SQLite temporária.
 
-Resultado da execu??o. 19 requisi??es, 31 verifica??es e 0 falhas.
+Foram executadas 19 requisições e 31 verificações, com 0 falhas.
 
-| Cen?rio | HTTP obtido | Verifica??es aprovadas |
+| Cenário | HTTP obtido | Verificações aprovadas |
 | --- | --- | ---: |
 | Preparação — login administrativo | 200 | 1/1 |
 | 10 — Cadastrar usuário | 201 | 2/2 |

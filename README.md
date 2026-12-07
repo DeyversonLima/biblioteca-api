@@ -24,19 +24,19 @@ Envie `Content-Type: application/json` nas requisições com corpo e `Authorizat
 
 | Método | Rota | Acesso | Corpo JSON | Sucesso |
 | --- | --- | --- | --- | --- |
-| POST | /cadastro | Público | nome, email, senha (mínimo de 8 caracteres) | 201 |
-| POST | /login | Público | email, senha | 200 |
-| GET | /perfil | Autenticado | — | 200 |
-| GET | /autores | Autenticado | — | 200 |
-| GET | /autores/<id> | Autenticado | — | 200 |
-| POST | /autores | Administrador | nome, nacionalidade opcional | 201 |
-| PUT | /autores/<id> | Administrador | nome, nacionalidade opcional | 200 |
-| DELETE | /autores/<id> | Administrador | — | 204 |
-| GET | /livros | Autenticado | — | 200 |
-| GET | /livros/<id> | Autenticado | — | 200 |
-| POST | /livros | Administrador | titulo, autor_id, ano opcional | 201 |
-| PUT | /livros/<id> | Administrador | titulo, autor_id, ano opcional | 200 |
-| DELETE | /livros/<id> | Administrador | — | 204 |
+| POST | `/cadastro` | Público | nome, email, senha (mínimo de 8 caracteres) | 201 |
+| POST | `/login` | Público | email, senha | 200 |
+| GET | `/perfil` | Autenticado | — | 200 |
+| GET | `/autores` | Autenticado | — | 200 |
+| GET | `/autores/<id>` | Autenticado | — | 200 |
+| POST | `/autores` | Administrador | nome, nacionalidade opcional | 201 |
+| PUT | `/autores/<id>` | Administrador | nome, nacionalidade opcional | 200 |
+| DELETE | `/autores/<id>` | Administrador | — | 204 |
+| GET | `/livros` | Autenticado | — | 200 |
+| GET | `/livros/<id>` | Autenticado | — | 200 |
+| POST | `/livros` | Administrador | titulo, autor_id, ano opcional | 201 |
+| PUT | `/livros/<id>` | Administrador | titulo, autor_id, ano opcional | 200 |
+| DELETE | `/livros/<id>` | Administrador | — | 204 |
 
 O login devolve `access_token`. As consultas de livros incluem o objeto `autor` obtido via JOIN. Use `PUT` para substituir todos os campos editáveis. Campos opcionais omitidos ficam nulos. A exclusão de autor com livros vinculados retorna 409.
 
