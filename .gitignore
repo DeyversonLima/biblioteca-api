@@ -1,0 +1,7 @@
+# Deyverson Guedes Lima
+__pycache__/
+.venv/
+.env
+*.db-journal
+*.db-wal
+*.db-shm

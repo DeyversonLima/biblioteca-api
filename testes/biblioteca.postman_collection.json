@@ -1,0 +1,560 @@
+{
+  "info": {
+    "name": "Biblioteca API — Deyverson Guedes Lima",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "senhaAdmin",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "// Deyverson Guedes Lima",
+          "if (pm.info.requestName.startsWith(\"Preparação\")) {",
+          "    pm.collectionVariables.set(\"emailUsuario\", \"leitor-\" + pm.variables.replaceIn(\"{{$guid}}\") + \"@example.test\");",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Preparação — login administrativo",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"admin@example.test\",\"senha\":\"{{senhaAdmin}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.collectionVariables.set(\"admin\", pm.response.json().access_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 — Cadastrar usuário",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/cadastro",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nome\":\"Leitor de teste\",\"email\":\"{{emailUsuario}}\",\"senha\":\"LeitorTeste123\",\"perfil\":\"administrador\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Cadastro público cria usuário comum\", () => pm.expect(pm.response.json().perfil).to.eql(\"usuario\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 — Login e emissão de JWT",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{emailUsuario}}\",\"senha\":\"LeitorTeste123\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "const token = pm.response.json().access_token;",
+              "pm.test(\"JWT com três segmentos\", () => pm.expect(token.split(\".\")).to.have.lengthOf(3));",
+              "pm.collectionVariables.set(\"usuario\", token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 — Perfil com token",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{usuario}}"
+          }
+        ],
+        "url": "{{baseUrl}}/perfil"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Perfil sem senha\", () => { const dados = pm.response.json(); pm.expect(dados.perfil).to.eql(\"usuario\"); pm.expect(dados).to.not.have.property(\"senha\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 — Perfil sem token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/perfil"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));",
+              "pm.test(\"Erro JSON\", () => pm.expect(pm.response.json()).to.have.property(\"erro\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "01 — Cadastrar autor",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/autores",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nome\":\"Machado de Assis\",\"nacionalidade\":\"Brasileira\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set(\"autorId\", pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 — Listar autores",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{usuario}}"
+          }
+        ],
+        "url": "{{baseUrl}}/autores"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Lista inclui o autor criado\", () => pm.expect(pm.response.json().some(autor => autor.id === Number(pm.collectionVariables.get(\"autorId\")))).to.be.true);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 — Consultar autor",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/autores/{{autorId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Nome do autor\", () => pm.expect(pm.response.json().nome).to.eql(\"Machado de Assis\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 — Atualizar autor",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/autores/{{autorId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"nome\":\"Joaquim Maria Machado de Assis\",\"nacionalidade\":\"Brasileira\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Autor atualizado\", () => pm.expect(pm.response.json().nome).to.eql(\"Joaquim Maria Machado de Assis\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 — Usuário comum tenta cadastrar livro",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{usuario}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/livros",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titulo\":\"Dom Casmurro\",\"ano\":1899,\"autor_id\":{{autorId}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 403\", () => pm.response.to.have.status(403));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 e 15 — Administrador cadastra livro relacionado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/livros",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titulo\":\"Dom Casmurro\",\"ano\":1899,\"autor_id\":{{autorId}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "const livro = pm.response.json();",
+              "pm.test(\"Vínculo com autor existente\", () => pm.expect(livro.autor_id).to.eql(Number(pm.collectionVariables.get(\"autorId\"))));",
+              "pm.collectionVariables.set(\"livroId\", livro.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 — Listar livros com autores",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{usuario}}"
+          }
+        ],
+        "url": "{{baseUrl}}/livros"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"JOIN inclui o nome atualizado\", () => pm.expect(pm.response.json().find(livro => livro.id === Number(pm.collectionVariables.get(\"livroId\"))).autor.nome).to.eql(\"Joaquim Maria Machado de Assis\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Consultar livro com autor",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/livros/{{livroId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Livro e autor\", () => pm.expect(pm.response.json().autor.id).to.eql(Number(pm.collectionVariables.get(\"autorId\"))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejeitar exclusão de autor vinculado",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/autores/{{autorId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 — Atualizar livro",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/livros/{{livroId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titulo\":\"Dom Casmurro — edição de teste\",\"ano\":1899,\"autor_id\":{{autorId}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Título atualizado\", () => pm.expect(pm.response.json().titulo).to.eql(\"Dom Casmurro — edição de teste\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 — Excluir livro",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/livros/{{livroId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 — Excluir autor",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/autores/{{autorId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 — Consultar registro inexistente",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          }
+        ],
+        "url": "{{baseUrl}}/autores/{{autorId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Erro JSON\", () => pm.expect(pm.response.json()).to.have.property(\"erro\"));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Rejeitar livro com autor excluído",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/livros",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"titulo\":\"Dom Casmurro\",\"ano\":1899,\"autor_id\":{{autorId}}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
